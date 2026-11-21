@@ -140,3 +140,13 @@ tests/                       pytest suite
 FastAPI scoring service with canary routing, Prometheus/Grafana, Evidently monitoring jobs,
 Prefect recovery flow, LLM incident reports (Ollama) with Streamlit approval, deployment on AWS
 ECS Fargate, and the full controller benchmark (`make benchmark`).
+
+## Deliverable 1 submission checklist
+
+1. Push this repo to GitHub (after the data setup above, so `data/raw/*.dvc` and `dvc.lock` are committed).
+2. Run `./reproduce.sh` on the real data, then commit the `reports/` folder (exported MLflow logs + validation/split reports).
+3. Run `mlflow ui --backend-store-uri sqlite:///mlflow.db` and take screenshots of:
+   - **Model training → Training runs**: the parent run with its nested baseline and LightGBM runs (add the `val_pr_auc` / `test_pr_auc` columns)
+   - one LightGBM run's **Parameters / Metrics / Datasets** tabs
+   - **Models → fraud-scorer**: version 1 with the `champion` alias and tags
+4. Submit the repo link, `dvc.yaml`, `dvc.lock`, `.dvc/config`, `data/raw/*.dvc` and the screenshots/exports.
