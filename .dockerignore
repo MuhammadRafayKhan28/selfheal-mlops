@@ -1,5 +1,10 @@
 .git
 .venv
+# never bake DVC remote credentials or the local DVC cache (~600 MB, raw data copies) into the image
+.dvc/config.local
+.dvc/cache
+.dvc/tmp
+models/
 data/processed
 data/splits
 mlruns
