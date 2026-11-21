@@ -1,0 +1,27 @@
+{
+  "name": "fraud-scorer",
+  "aliases": {
+    "champion": 1
+  },
+  "versions": [
+    {
+      "version": 1,
+      "run_id": "cf58fcfadbbe4fc7b5bc29d3b2ca6a5a",
+      "status": "READY",
+      "source": "models:/m-0ca696a983fa4a8c9b8f1e86644b9385",
+      "created": "2026-11-21T14:32:54.200000",
+      "description": "LightGBM fraud scorer, best of 4 configs on validation PR-AUC. Run cf58fcfadbbe4fc7b5bc29d3b2ca6a5a.",
+      "tags": {
+        "status": "champion",
+        "val_pr_auc": "0.9101",
+        "test_pr_auc": "0.8626",
+        "threshold": "0.572658",
+        "trained_on_months": "[1, 2, 3]",
+        "data_train_md5": "b4acd8ec36992e877dba22d36fbaa694",
+        "data_val_md5": "3ed675bc5266fb6467cc64c578078583",
+        "data_test_md5": "b8128ccf9b7a76e740f5b6a680c5f12a",
+        "dvc_lock_md5": "8bb31522ff14db6fa5e6b8fbcec751ad"
+      }
+    }
+  ]
+}
