@@ -10,5 +10,7 @@ WORKDIR /app
 COPY . .
 RUN pip install --no-cache-dir -r requirements-train.txt
 RUN git config --global --add safe.directory /app
-ENV PYTHONPATH=/app/src PYTHONHASHSEED=0
-ENTRYPOINT ["bash", "./reproduce.sh"]
+ENV PYTHONPATH=/app/src PYTHONHASHSEED=0 SELFHEAL_ROOT=/app
+# Strip CRs before running so a script checked out with Windows line endings (CRLF) still
+# works when the repo is mounted from a Windows host; SELFHEAL_ROOT keeps the script in /app.
+ENTRYPOINT ["bash", "-c", "tr -d '\\r' < /app/reproduce.sh > /tmp/reproduce.sh && exec bash /tmp/reproduce.sh \"$@\"", "reproduce.sh"]

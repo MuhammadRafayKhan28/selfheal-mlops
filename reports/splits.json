@@ -1,0 +1,58 @@
+{
+  "config": {
+    "train_months": [
+      1,
+      2,
+      3
+    ],
+    "val_months": [
+      4
+    ],
+    "test_months": [
+      5,
+      6
+    ],
+    "stream_months_from": 7,
+    "embargo_days": 7
+  },
+  "checks": {
+    "train_before_val": true,
+    "val_before_test": true,
+    "embargo_train_val_days": 7.0,
+    "embargo_val_test_days": 7.0,
+    "stream_months_untouched": true,
+    "no_transaction_overlap": true,
+    "passed": true
+  },
+  "embargo_dropped_rows": {
+    "train": 15794,
+    "val": 15956
+  },
+  "splits": {
+    "train": {
+      "rows": 157536,
+      "frauds": 1436,
+      "fraud_rate": 0.00912,
+      "start": "2019-01-01 00:00:18",
+      "end": "2019-03-25 00:00:01",
+      "md5": "b4acd8ec36992e877dba22d36fbaa694"
+    },
+    "val": {
+      "rows": 52122,
+      "frauds": 247,
+      "fraud_rate": 0.00474,
+      "start": "2019-04-01 00:00:03",
+      "end": "2019-04-23 23:59:22",
+      "md5": "3ed675bc5266fb6467cc64c578078583"
+    },
+    "test": {
+      "rows": 158596,
+      "frauds": 762,
+      "fraud_rate": 0.0048,
+      "start": "2019-05-01 00:00:01",
+      "end": "2019-06-30 23:59:46",
+      "md5": "b8128ccf9b7a76e740f5b6a680c5f12a"
+    }
+  },
+  "test_cards_seen_in_train": 0.9999
+}

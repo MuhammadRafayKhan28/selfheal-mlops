@@ -18,7 +18,7 @@ jobs:
       - name: Unit tests (validation, leakage-free splits, determinism)
         run: pytest -q
       - name: End-to-end smoke run on synthetic Sparkov-schema data
-        run: ./reproduce.sh --synthetic
+        run: bash ./reproduce.sh --synthetic
       - uses: actions/upload-artifact@v4
         with:
           name: smoke-reports

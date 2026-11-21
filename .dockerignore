@@ -1,4 +1,5 @@
 .git
+.venv
 data/processed
 data/splits
 mlruns

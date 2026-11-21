@@ -1,0 +1,208 @@
+schema: '2.0'
+stages:
+  validate_raw:
+    cmd: python -m selfheal.validation raw
+    deps:
+    - path: data/raw/fraudTest.csv
+      hash: md5
+      md5: 692357a2589a1a6fcd44f14b3e1f9d2c
+      size: 150354339
+    - path: data/raw/fraudTrain.csv
+      hash: md5
+      md5: 9723893e5492dc0551036edcf596e284
+      size: 351238196
+    - path: src/selfheal/validation.py
+      hash: md5
+      md5: 221790125fdef800b8334041091a7585
+      size: 14494
+    params:
+      configs/config.yaml:
+        validation:
+          raw_tolerance: 0.0
+          processed_tolerance: 0.0
+          min_rows_per_month: 1000
+          fraud_rate_bounds:
+          - 0.0001
+          - 0.05
+    outs:
+    - path: reports/validation_raw.json
+      hash: md5
+      md5: 69de04e689f9aa8478a03573c2be6d0f
+      size: 8710
+  prepare:
+    cmd: python -m selfheal.data.prepare
+    deps:
+    - path: data/raw/fraudTest.csv
+      hash: md5
+      md5: 692357a2589a1a6fcd44f14b3e1f9d2c
+      size: 150354339
+    - path: data/raw/fraudTrain.csv
+      hash: md5
+      md5: 9723893e5492dc0551036edcf596e284
+      size: 351238196
+    - path: reports/validation_raw.json
+      hash: md5
+      md5: 69de04e689f9aa8478a03573c2be6d0f
+      size: 8710
+    - path: src/selfheal/data/prepare.py
+      hash: md5
+      md5: f352e78b3e29f6ed5d5c034d0e1255bc
+      size: 3225
+    - path: src/selfheal/features.py
+      hash: md5
+      md5: 3b85239e5c538c25595d2509a4a10618
+      size: 2804
+    params:
+      configs/config.yaml:
+        data.rows_per_month:
+        data.seed: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 0b211488ecee32eb22b70be0ea34a5dc.dir
+      size: 110925850
+      nfiles: 25
+  validate_processed:
+    cmd: python -m selfheal.validation processed
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 0b211488ecee32eb22b70be0ea34a5dc.dir
+      size: 110925850
+      nfiles: 25
+    - path: src/selfheal/validation.py
+      hash: md5
+      md5: 221790125fdef800b8334041091a7585
+      size: 14494
+    params:
+      configs/config.yaml:
+        validation:
+          raw_tolerance: 0.0
+          processed_tolerance: 0.0
+          min_rows_per_month: 1000
+          fraud_rate_bounds:
+          - 0.0001
+          - 0.05
+    outs:
+    - path: reports/validation_processed.json
+      hash: md5
+      md5: 307f7c8ecb473c1375e222afad320bc0
+      size: 108496
+  split:
+    cmd: python -m selfheal.splits
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 0b211488ecee32eb22b70be0ea34a5dc.dir
+      size: 110925850
+      nfiles: 25
+    - path: reports/validation_processed.json
+      hash: md5
+      md5: 307f7c8ecb473c1375e222afad320bc0
+      size: 108496
+    - path: src/selfheal/splits.py
+      hash: md5
+      md5: 4ae2694a76058e431ba70258056b3ca5
+      size: 4714
+    params:
+      configs/config.yaml:
+        splits:
+          train_months:
+          - 1
+          - 2
+          - 3
+          val_months:
+          - 4
+          test_months:
+          - 5
+          - 6
+          stream_months_from: 7
+          embargo_days: 7
+    outs:
+    - path: data/splits
+      hash: md5
+      md5: b4c7a88ec3c3a83b4e57e7065575ec66.dir
+      size: 21577936
+      nfiles: 3
+    - path: reports/splits.json
+      hash: md5
+      md5: cb2532e3bb821590f747031401fe1370
+      size: 1273
+  train:
+    cmd: python -m selfheal.train_pipeline
+    deps:
+    - path: data/splits
+      hash: md5
+      md5: b4c7a88ec3c3a83b4e57e7065575ec66.dir
+      size: 21577936
+      nfiles: 3
+    - path: src/selfheal/baselines.py
+      hash: md5
+      md5: 7e6e042757c365bba091f29bdfd004e1
+      size: 3167
+    - path: src/selfheal/features.py
+      hash: md5
+      md5: 3b85239e5c538c25595d2509a4a10618
+      size: 2804
+    - path: src/selfheal/model.py
+      hash: md5
+      md5: 33ff3d280b1d3a2526b08da557d97001
+      size: 4348
+    - path: src/selfheal/train_pipeline.py
+      hash: md5
+      md5: 2e3e687c0613f6c515dfceb62ccea1ec
+      size: 9202
+    params:
+      configs/config.yaml:
+        mlflow:
+          tracking_uri: sqlite:///mlflow.db
+          experiment: selfheal-fraud
+          model_name: fraud-scorer
+          controller_name: recovery-controller
+        model:
+          n_estimators: 200
+          learning_rate: 0.05
+          num_leaves: 31
+          min_child_samples: 40
+          scale_pos_weight: 5.0
+          train_window_months: 3
+          decision_threshold: 0.5
+          n_jobs: 2
+          search:
+          - n_estimators: 200
+            learning_rate: 0.05
+            num_leaves: 31
+          - n_estimators: 400
+            learning_rate: 0.03
+            num_leaves: 31
+          - n_estimators: 300
+            learning_rate: 0.05
+            num_leaves: 63
+          - n_estimators: 200
+            learning_rate: 0.1
+            num_leaves: 15
+        splits:
+          train_months:
+          - 1
+          - 2
+          - 3
+          val_months:
+          - 4
+          test_months:
+          - 5
+          - 6
+          stream_months_from: 7
+          embargo_days: 7
+    outs:
+    - path: models/champion.pkl
+      hash: md5
+      md5: 08346e55e3acf1ccd2f4e19114d7349c
+      size: 2126082
+    - path: reports/lightgbm_search.csv
+      hash: md5
+      md5: 87fa86fd38f05d6878c988a083444e6f
+      size: 751
+    - path: reports/metrics.json
+      hash: md5
+      md5: b2c59234e20b751eb6f8acb2c4300161
+      size: 1251

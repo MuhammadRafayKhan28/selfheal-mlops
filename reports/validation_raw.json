@@ -1,0 +1,348 @@
+{
+  "stage": "raw",
+  "passed": true,
+  "tolerance": 0.0,
+  "failed": [],
+  "warnings": [
+    "diagnostic: unix_time discrepancy vs trans_date_trans_time (tolerance +/-1 day)"
+  ],
+  "checks": [
+    {
+      "name": "schema: all expected columns present",
+      "violations": 0,
+      "rows": 1,
+      "passed": true,
+      "detail": "missing=[]",
+      "severity": "error"
+    },
+    {
+      "name": "schema: no unexpected Unnamed columns",
+      "violations": 0,
+      "rows": 1,
+      "passed": true,
+      "detail": "unexpected=[]; row-index columns (ignored, dropped in prepare)=['Unnamed: 0']",
+      "severity": "error"
+    },
+    {
+      "name": "schema: dataset not empty",
+      "violations": 0,
+      "rows": 1,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: trans_date_trans_time not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: category not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: amt not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: gender not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: lat not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: long not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: city_pop not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: dob not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: merch_lat not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: merch_long not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: is_fraud not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "completeness: trans_num not null",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: trans_date_trans_time parses as datetime",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: dob parses as datetime",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: cc_num is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: amt is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: zip is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: lat is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: long is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: city_pop is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: unix_time is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: merch_lat is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: merch_long is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "type: is_fraud is numeric",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "range: 0 < amt < 100000",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "range: is_fraud in {0,1}",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "range: -90 <= lat <= 90",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "range: -90 <= merch_lat <= 90",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "range: -180 <= long <= 180",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "range: -180 <= merch_long <= 180",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "range: city_pop > 0",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "domain: category in known Sparkov categories",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "domain: gender in {M,F}",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "consistency: dob before transaction",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "uniqueness: trans_num unique",
+      "violations": 0,
+      "rows": 1852394,
+      "passed": true,
+      "detail": "",
+      "severity": "error"
+    },
+    {
+      "name": "diagnostic: unix_time discrepancy vs trans_date_trans_time (tolerance +/-1 day)",
+      "violations": 1852394,
+      "rows": 1852394,
+      "passed": false,
+      "detail": "WARNING (non-blocking): unix_time differs from trans_date_trans_time by more than +/-1 day for 100.00% of rows (offset trans_date_trans_time - unix_time: median 2557.0 days (~7.00 years), range 2556.0..2557.0 days). trans_date_trans_time is the authoritative timestamp used by the pipeline; unix_time is not used for features or splits.",
+      "severity": "warning"
+    }
+  ],
+  "rows": 1852394,
+  "date_min": "2019-01-01 00:00:18",
+  "date_max": "2020-12-31 23:59:34",
+  "fraud_rate": 0.005210014716091717,
+  "columns": {
+    "ignored_index_columns": [
+      "Unnamed: 0"
+    ],
+    "unexpected_unnamed_columns": [],
+    "extra_columns": []
+  },
+  "unix_time": {
+    "status": "mismatch",
+    "authoritative_timestamp": "trans_date_trans_time",
+    "tolerance_days": 1.0,
+    "median_offset_days": 2557.0,
+    "min_offset_days": 2556.0,
+    "max_offset_days": 2557.0,
+    "mismatch_rate": 1.0,
+    "message": "WARNING (non-blocking): unix_time differs from trans_date_trans_time by more than +/-1 day for 100.00% of rows (offset trans_date_trans_time - unix_time: median 2557.0 days (~7.00 years), range 2556.0..2557.0 days). trans_date_trans_time is the authoritative timestamp used by the pipeline; unix_time is not used for features or splits."
+  },
+  "files": [
+    "fraudTrain.csv",
+    "fraudTest.csv"
+  ]
+}

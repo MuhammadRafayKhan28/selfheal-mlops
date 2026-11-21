@@ -6,10 +6,10 @@ install:
 	pip install -r requirements.txt
 
 reproduce:            ## Deliverable 1 on real Sparkov data
-	./reproduce.sh
+	bash ./reproduce.sh
 
 synthetic:            ## quick smoke test on generated data
-	./reproduce.sh --synthetic
+	bash ./reproduce.sh --synthetic
 
 test:
 	pytest -q

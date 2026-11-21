@@ -85,7 +85,8 @@ def generate(rows_per_month: int = 20000, seed: int = 7, n_customers: int = 2000
                                   "lat", "long", "city_pop", "job"]},
             "dob": c["dob"].dt.strftime("%Y-%m-%d"),
             "trans_num": [uuid.UUID(int=int(x)).hex for x in rng.integers(0, 2**62, n)],
-            "unix_time": (ts.astype("int64") // 10**9),
+            # seconds since epoch, independent of the datetime resolution (pandas 3 defaults to us)
+            "unix_time": (ts - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1),
             "merch_lat": c["lat"] + rng.normal(0, 0.5 * far, n),
             "merch_long": c["long"] + rng.normal(0, 0.5 * far, n),
             "is_fraud": is_fraud.astype(int),
