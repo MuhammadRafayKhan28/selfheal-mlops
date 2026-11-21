@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# data and models are versioned by DVC, not git
+/data/raw/*
+!/data/raw/*.dvc
+!/data/raw/.gitkeep
+/data/processed
+/data/splits
+/models/champion.pkl
+# local MLflow store (use the exported reports/ for submission)
+mlflow.db
+mlruns/
+mlartifacts/
+state/
+results_quick/
+.env
+/reports/*.png

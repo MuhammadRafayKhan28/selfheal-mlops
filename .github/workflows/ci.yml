@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-train.txt pytest
+      - name: Unit tests (validation, leakage-free splits, determinism)
+        run: pytest -q
+      - name: End-to-end smoke run on synthetic Sparkov-schema data
+        run: ./reproduce.sh --synthetic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-reports
+          path: reports/
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build reproducible training image
+        run: docker build -f docker/Dockerfile.train -t selfheal-train .

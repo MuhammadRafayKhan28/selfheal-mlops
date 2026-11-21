@@ -1,0 +1,81 @@
+# Deliverable 1 pipeline:  dvc repro
+# validate_raw -> prepare -> validate_processed -> split -> train
+stages:
+  validate_raw:
+    cmd: python -m selfheal.validation raw
+    deps:
+      - data/raw/fraudTrain.csv
+      - data/raw/fraudTest.csv
+      - src/selfheal/validation.py
+    params:
+      - configs/config.yaml:
+          - validation
+    outs:
+      - reports/validation_raw.json:
+          cache: false
+
+  prepare:
+    cmd: python -m selfheal.data.prepare
+    deps:
+      - data/raw/fraudTrain.csv
+      - data/raw/fraudTest.csv
+      - reports/validation_raw.json        # runs only after raw validation passed
+      - src/selfheal/data/prepare.py
+      - src/selfheal/features.py
+    params:
+      - configs/config.yaml:
+          - data.rows_per_month
+          - data.seed
+    outs:
+      - data/processed
+
+  validate_processed:
+    cmd: python -m selfheal.validation processed
+    deps:
+      - data/processed
+      - src/selfheal/validation.py
+    params:
+      - configs/config.yaml:
+          - validation
+    outs:
+      - reports/validation_processed.json:
+          cache: false
+
+  split:
+    cmd: python -m selfheal.splits
+    deps:
+      - data/processed
+      - reports/validation_processed.json
+      - src/selfheal/splits.py
+    params:
+      - configs/config.yaml:
+          - splits
+    outs:
+      - data/splits
+    metrics:
+      - reports/splits.json:
+          cache: false
+
+  train:
+    cmd: python -m selfheal.train_pipeline
+    deps:
+      - data/splits
+      - src/selfheal/train_pipeline.py
+      - src/selfheal/baselines.py
+      - src/selfheal/model.py
+      - src/selfheal/features.py
+    params:
+      - configs/config.yaml:
+          - model
+          - splits
+          - mlflow
+    outs:
+      - models/champion.pkl
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/lightgbm_search.csv:
+          cache: false
+          x: train_seconds
+          y: val_pr_auc

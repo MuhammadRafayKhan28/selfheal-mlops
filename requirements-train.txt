@@ -1,0 +1,12 @@
+# Deliverable 1: reproducible training pipeline (pinned for reproducibility)
+pandas==3.0.5
+numpy==2.5.3
+pyarrow==26.0.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+mlflow==3.18.0
+dvc[s3]==3.67.1
+PyYAML==6.0.3
+matplotlib==3.11.2
+tabulate==0.10.0
+kaggle
