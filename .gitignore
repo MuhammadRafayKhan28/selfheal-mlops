@@ -17,3 +17,4 @@ state/
 results_quick/
 .env
 /reports/*.png
+*.egg-info/

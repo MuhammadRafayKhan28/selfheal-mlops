@@ -1,5 +1,0 @@
-Metadata-Version: 2.4
-Name: selfheal
-Version: 0.1.0
-Summary: Self-Healing MLOps: learning-based recovery controller for production ML
-Requires-Python: >=3.11
