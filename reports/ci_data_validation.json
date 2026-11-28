@@ -1,0 +1,28 @@
+{
+  "splits": {
+    "train": {
+      "rows": 157536,
+      "fraud_rate": 0.00912,
+      "checks": 20,
+      "failed": []
+    },
+    "val": {
+      "rows": 52122,
+      "fraud_rate": 0.00474,
+      "checks": 20,
+      "failed": []
+    },
+    "test": {
+      "rows": 158596,
+      "fraud_rate": 0.0048,
+      "checks": 20,
+      "failed": []
+    }
+  },
+  "leakage": {
+    "train_before_val": true,
+    "val_before_test": true,
+    "no_transaction_overlap": true
+  },
+  "passed": true
+}

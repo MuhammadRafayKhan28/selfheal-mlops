@@ -1,0 +1,114 @@
+# Full production stack.  From the repo root (after `dvc pull models/champion.pkl data/processed data/splits`):
+#   cp deploy/.env.example deploy/.env    # set PUBLIC_HOST to the server's public IP / DNS name
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+#
+#   UI          http://PUBLIC_HOST:8501      Grafana      http://PUBLIC_HOST:3000
+#   API docs    http://PUBLIC_HOST:8000/docs Prometheus   http://PUBLIC_HOST:9090
+#   MLflow      http://PUBLIC_HOST:5000
+name: selfheal
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  image: selfheal-serve:latest
+  restart: unless-stopped
+  environment: &env
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    API_URL: http://api:8000
+    SELFHEAL__API__ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+  volumes:
+    - state:/app/state
+    - ../models:/app/models:ro
+    - ../data:/app/data:ro
+
+services:
+  mlflow:
+    <<: *app
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+      --allowed-hosts "*"
+    volumes:
+      - mlflow:/mlflow
+    ports: ["5000:5000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:5000/health"]
+      interval: 10s
+      retries: 12
+
+  worker:
+    <<: *app
+    command: uvicorn selfheal.closedloop.worker:app --host 0.0.0.0 --port 8100
+    depends_on:
+      mlflow: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8100/health"]
+      interval: 10s
+      retries: 12
+
+  api:
+    <<: *app
+    command: uvicorn selfheal.serving.api:app --host 0.0.0.0 --port 8000
+    depends_on:
+      worker: {condition: service_healthy}
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/health"]
+      interval: 10s
+      retries: 12
+
+  ui:
+    <<: *app
+    command: streamlit run ui/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false
+    environment:
+      <<: *env
+      WORKER_URL: http://worker:8100
+      API_PUBLIC_URL: http://${PUBLIC_HOST:-localhost}:8000
+      GRAFANA_PUBLIC_URL: http://${PUBLIC_HOST:-localhost}:3000
+      PROMETHEUS_PUBLIC_URL: http://${PUBLIC_HOST:-localhost}:9090
+      MLFLOW_PUBLIC_URL: http://${PUBLIC_HOST:-localhost}:5000
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["8501:8501"]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    ports: ["9090:9090"]
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    restart: unless-stopped
+    command: [--config.file=/etc/alertmanager/alertmanager.yml]
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+    ports: ["9093:9093"]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/selfheal.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports: ["3000:3000"]
+
+volumes:
+  state:
+  mlflow:
+  prometheus:
+  grafana:

@@ -1,0 +1,46 @@
+{
+  "candidate": {
+    "params": {
+      "n_estimators": 400,
+      "learning_rate": 0.03,
+      "num_leaves": 31
+    },
+    "threshold": 0.5726579654215204,
+    "test_pr_auc": 0.8626,
+    "test_roc_auc": 0.99342,
+    "test_precision": 0.8695,
+    "test_recall": 0.75197,
+    "test_f1": 0.80647
+  },
+  "fixed_test_set": {
+    "path": "data/splits/test.parquet",
+    "md5": "b8128ccf9b7a76e740f5b6a680c5f12a",
+    "rows": 158596,
+    "frauds": 762
+  },
+  "benchmark": {
+    "model": "fraud-scorer",
+    "version": "1",
+    "source_run_id": "cf58fcfadbbe4fc7b5bc29d3b2ca6a5a",
+    "test_set": "data/splits/test.parquet (May-Jun 2019, 158,596 rows, 762 frauds)",
+    "test_set_md5": "b8128ccf9b7a76e740f5b6a680c5f12a",
+    "test_pr_auc": 0.8626,
+    "test_recall": 0.75197,
+    "test_precision": 0.8695,
+    "threshold": 0.57266
+  },
+  "tolerances": {
+    "pr_auc_tolerance": 0.005,
+    "recall_tolerance": 0.03
+  },
+  "checks": {
+    "fixed_test_set_unchanged": true,
+    "pr_auc_not_worse": true,
+    "recall_not_worse": true
+  },
+  "passed": true,
+  "delta": {
+    "test_pr_auc": -0.0,
+    "test_recall": -0.0
+  }
+}

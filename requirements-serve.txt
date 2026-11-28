@@ -1,0 +1,15 @@
+# Deliverable 2: serving API, closed-loop worker, UI and MLflow server (one image)
+pandas==3.0.5
+numpy==2.5.3
+pyarrow==26.0.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+mlflow==3.18.0
+PyYAML==6.0.3
+fastapi==0.150.0
+uvicorn==0.54.0
+prometheus_client==0.26.0
+evidently==0.7.23
+streamlit==1.67.0
+requests==2.34.2
+httpx==0.28.1

@@ -1,0 +1,11 @@
+{
+  "model": "fraud-scorer",
+  "version": "1",
+  "source_run_id": "cf58fcfadbbe4fc7b5bc29d3b2ca6a5a",
+  "test_set": "data/splits/test.parquet (May-Jun 2019, 158,596 rows, 762 frauds)",
+  "test_set_md5": "b8128ccf9b7a76e740f5b6a680c5f12a",
+  "test_pr_auc": 0.8626,
+  "test_recall": 0.75197,
+  "test_precision": 0.8695,
+  "threshold": 0.57266
+}

@@ -1,0 +1,44 @@
+groups:
+  - name: selfheal-model
+    rules:
+      # Drift alerts. `action: recover` routes the alert to the closed-loop worker, whose
+      # recovery controller decides between retain / retrain / quarantine / rollback.
+      - alert: FeatureDrift
+        expr: selfheal_drift_share and selfheal_drift_alert == 1
+        for: 20s
+        labels: {severity: warning, action: recover}
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of input features drifted (PSI > 0.2)"
+          description: "Share of features with PSI > 0.2 is above the alert threshold (0.3)."
+      - alert: PredictionDrift
+        expr: selfheal_prediction_psi > 0.25 and selfheal_drift_window_size >= 500
+        for: 30s
+        labels: {severity: warning, action: notify}
+        annotations:
+          summary: "Score distribution shifted (PSI {{ $value | printf \"%.2f\" }})"
+      - alert: LivePerformanceDrop
+        expr: selfheal_live_pr_auc < 0.5 and selfheal_live_labeled_rows >= 1000
+        for: 1m
+        labels: {severity: critical, action: notify}
+        annotations:
+          summary: "PR-AUC on recently labelled traffic is {{ $value | printf \"%.3f\" }}"
+  - name: selfheal-service
+    rules:
+      - alert: HighErrorRate
+        expr: sum(rate(selfheal_http_errors_total[1m])) / clamp_min(sum(rate(selfheal_http_requests_total[1m])), 1e-9) > 0.05
+        for: 1m
+        labels: {severity: critical, action: notify}
+        annotations:
+          summary: "API 5xx error rate above 5%"
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(selfheal_http_request_duration_seconds_bucket{endpoint="/predict"}[5m]))) > 0.5
+        for: 2m
+        labels: {severity: warning, action: notify}
+        annotations:
+          summary: "p95 latency of /predict above 500 ms"
+      - alert: APIDown
+        expr: up{job="api"} == 0
+        for: 30s
+        labels: {severity: critical, action: notify}
+        annotations:
+          summary: "Scoring API is not responding"

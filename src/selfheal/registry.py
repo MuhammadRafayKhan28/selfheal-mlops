@@ -82,10 +82,14 @@ class MLflowRegistry:
         self._cache: dict[str, ModelBundle] = {}
 
     # -- writes -----------------------------------------------------------------
-    def register(self, bundle: ModelBundle, tags: dict | None = None, metrics: dict | None = None) -> str:
+    def register(self, bundle: ModelBundle, tags: dict | None = None, metrics: dict | None = None,
+                 run_name: str | None = None, artifacts: dict[str, str] | None = None) -> str:
         import mlflow.lightgbm
 
-        with self.mlflow.start_run(run_name=f"train-months-{bundle.trained_on[0]}-{bundle.trained_on[-1]}") as run:
+        run_name = run_name or f"train-months-{bundle.trained_on[0]}-{bundle.trained_on[-1]}"
+        with self.mlflow.start_run(run_name=run_name) as run:
+            for local_path, artifact_path in (artifacts or {}).items():
+                self.mlflow.log_artifact(local_path, artifact_path=artifact_path)
             self.mlflow.log_params({"trained_on": ",".join(map(str, bundle.trained_on)),
                                     **{f"tag_{k}": v for k, v in (tags or {}).items()}})
             self.mlflow.log_metrics({"ref_pr_auc": bundle.ref_prauc, "train_seconds": bundle.train_seconds,
@@ -105,6 +109,8 @@ class MLflowRegistry:
     def promote(self, version: str) -> None:
         try:
             prev = self.champion_version()
+            if prev == str(version):
+                return
             self.client.set_model_version_tag(self.name, prev, "status", "retired")
         except Exception:
             prev = None
@@ -165,14 +171,25 @@ class MLflowRegistry:
 
     def versions(self) -> list[dict]:
         out = []
-        champ = None
+        champ = chal = None
         try:
             champ = self.champion_version()
         except Exception:
             pass
+        chal = self.challenger_version()
         for mv in self.client.search_model_versions(f"name='{self.name}'"):
-            out.append({"version": mv.version, "champion": mv.version == champ, **mv.tags})
+            out.append({"version": str(mv.version), "champion": str(mv.version) == champ,
+                        "challenger": str(mv.version) == chal, "run_id": mv.run_id,
+                        "created": mv.creation_timestamp, **mv.tags})
         return sorted(out, key=lambda r: int(r["version"]))
+
+
+def has_champion(reg: MLflowRegistry) -> bool:
+    try:
+        reg.champion_version()
+        return True
+    except Exception:
+        return False
 
 
 def mlflow_registry(cfg: dict) -> MLflowRegistry:

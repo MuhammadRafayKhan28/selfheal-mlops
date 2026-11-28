@@ -1,0 +1,112 @@
+# Eval-gated CI/CD (Deliverable 2)
+#   every pull request:  unit tests -> data validation -> model evaluation gate -> image build
+#   push to main/master: the same gates, then deploy to the EC2 server
+# A candidate model that is worse than the production benchmark on the fixed test set fails
+# `eval-gate`, so `deploy` (which needs it) never runs. Mark `eval-gate` as a required status
+# check in the branch protection rules to also block merging.
+name: cicd
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/src
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements-serve.txt -r requirements-train.txt pytest
+      - name: Unit tests (validation, splits, model, serving API, closed loop)
+        run: pytest -q
+
+  data-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements-train.txt
+      - name: Pull versioned splits from the DVC remote (DagsHub)
+        env:
+          DAGSHUB_USER: ${{ secrets.DAGSHUB_USER }}
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+        run: |
+          test -n "$DAGSHUB_TOKEN" || { echo "::error::add DAGSHUB_USER / DAGSHUB_TOKEN repository secrets"; exit 1; }
+          dvc remote modify origin --local auth basic
+          dvc remote modify origin --local user "$DAGSHUB_USER"
+          dvc remote modify origin --local password "$DAGSHUB_TOKEN"
+          dvc pull data/splits
+      - name: Schema, quality and leakage checks
+        run: python -m selfheal.validate_splits
+      - uses: actions/upload-artifact@v4
+        with: {name: data-validation, path: reports/ci_data_validation.json}
+
+  eval-gate:
+    needs: data-validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements-train.txt
+      - name: Pull fixed test set + splits
+        env:
+          DAGSHUB_USER: ${{ secrets.DAGSHUB_USER }}
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+        run: |
+          dvc remote modify origin --local auth basic
+          dvc remote modify origin --local user "$DAGSHUB_USER"
+          dvc remote modify origin --local password "$DAGSHUB_TOKEN"
+          dvc pull data/splits
+      - name: Model evaluation gate (candidate vs production benchmark on the fixed test set)
+        run: python -m selfheal.gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: gate-report, path: "reports/gate_report.*"}
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build serving image
+        run: docker build -f deploy/Dockerfile -t selfheal-serve:${{ github.sha }} .
+      - name: Smoke test the image
+        run: docker run --rm selfheal-serve:${{ github.sha }} python -c "import selfheal.serving.api, selfheal.closedloop.worker; print('imports ok')"
+        env:
+          SELFHEAL__API__MODEL_SOURCE: file
+
+  deploy:
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    needs: [unit-tests, data-validation, eval-gate, docker-build]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check deployment secrets
+        env: {EC2_HOST: "${{ secrets.EC2_HOST }}"}
+        run: test -n "$EC2_HOST" || { echo "::error::add EC2_HOST / EC2_USER / EC2_SSH_KEY secrets"; exit 1; }
+      - name: Deploy over SSH (git pull -> dvc pull -> docker compose up)
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 30m
+          script: bash ~/selfheal-mlops/deploy/ec2/deploy.sh ${{ github.sha }}
+      - name: Post-deploy health check
+        run: |
+          for i in $(seq 1 30); do
+            curl -fs "http://${{ secrets.EC2_HOST }}:8000/health" && exit 0
+            sleep 10
+          done
+          echo "::error::API not healthy after deploy"; exit 1

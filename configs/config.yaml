@@ -105,3 +105,37 @@ llm:
 storage:
   # local path or s3://bucket/prefix  (incidents, decisions, monitoring snapshots)
   state_uri: state
+
+# ---------------------------------------------------------------- Deliverable 2
+# (new sections only: the D1 DVC stages track data/splits/model/validation/mlflow,
+#  so nothing here invalidates dvc.lock)
+api:
+  model_source: mlflow            # mlflow (registry alias "champion") | file
+  model_path: models/champion.pkl # used when model_source=file, and to bootstrap the registry
+  store_path: state/predictions.db
+  max_batch: 5000
+  reload_poll_s: 20               # how often the API checks the registry for a new champion
+  admin_token: ""                 # set SELFHEAL__API__ADMIN_TOKEN to protect /admin endpoints
+
+drift:
+  window: 3000                    # most recent predictions compared with the training reference
+  min_samples: 500                # no drift verdict below this many predictions
+  every: 250                      # recompute after this many new predictions
+  psi_threshold: 0.2              # feature counts as drifted above this PSI
+  alert_share: 0.3                # drift alert when this share of features drifted
+
+closed_loop:
+  min_labeled_rows: 5000          # labelled feedback needed before retraining
+  min_frauds: 30
+  window_rows: 40000              # retrain on the most recent N labelled rows
+  holdout_frac: 0.3               # newest 30% (by time) is the champion-vs-challenger arena
+  promote_margin: 0.0             # challenger must beat champion PR-AUC by at least this
+  cooldown_s: 120                 # ignore repeated alerts for this long after a run
+  post_check_rows: 2000           # rows replayed through the live API after promotion
+  max_error_rate: 0.01            # post-promotion: rollback if API errors exceed this
+  score_tolerance: 0.001          # post-promotion: live scores must match the registered model
+
+gate:
+  benchmark: benchmarks/production.json
+  pr_auc_tolerance: 0.005         # candidate may not be worse than production by more than this
+  recall_tolerance: 0.03

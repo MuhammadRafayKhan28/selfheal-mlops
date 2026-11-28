@@ -18,3 +18,9 @@ results_quick/
 .env
 /reports/*.png
 *.egg-info/
+
+# Deliverable 2 local helpers
+d2_logs/
+step*.bat
+state/
+deploy/.env

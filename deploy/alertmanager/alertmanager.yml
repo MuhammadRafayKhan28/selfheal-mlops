@@ -1,0 +1,12 @@
+route:
+  receiver: closed-loop-worker
+  group_by: [alertname]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 10m
+
+receivers:
+  - name: closed-loop-worker
+    webhook_configs:
+      - url: http://worker:8100/hooks/alertmanager
+        send_resolved: true
