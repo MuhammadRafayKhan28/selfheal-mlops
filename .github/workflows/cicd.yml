@@ -1,6 +1,6 @@
 # Eval-gated CI/CD (Deliverable 2)
 #   every pull request:  unit tests -> data validation -> model evaluation gate -> image build
-#   push to main/master: the same gates, then deploy to the EC2 server
+#   push to main/master: the same gates, then release approval -> the Azure VM deploys it
 # A candidate model that is worse than the production benchmark on the fixed test set fails
 # `eval-gate`, so `deploy` (which needs it) never runs. Mark `eval-gate` as a required status
 # check in the branch protection rules to also block merging.
@@ -87,26 +87,16 @@ jobs:
           SELFHEAL__API__MODEL_SOURCE: file
 
   deploy:
+    # Release approval. The Azure VM runs a pull-based deployer (deploy/vm/autodeploy.sh, every 2 min)
+    # that deploys a master commit ONLY if this job succeeded for it - so a commit whose model is worse
+    # than the production benchmark (eval-gate fails) is never deployed. No server credentials in CI.
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     needs: [unit-tests, data-validation, eval-gate, docker-build]
     runs-on: ubuntu-latest
-    environment: production
     steps:
-      - name: Check deployment secrets
-        env: {EC2_HOST: "${{ secrets.EC2_HOST }}"}
-        run: test -n "$EC2_HOST" || { echo "::error::add EC2_HOST / EC2_USER / EC2_SSH_KEY secrets"; exit 1; }
-      - name: Deploy over SSH (git pull -> dvc pull -> docker compose up)
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          command_timeout: 30m
-          script: bash ~/selfheal-mlops/deploy/ec2/deploy.sh ${{ github.sha }}
-      - name: Post-deploy health check
+      - name: Approve release for the production server
         run: |
-          for i in $(seq 1 30); do
-            curl -fs "http://${{ secrets.EC2_HOST }}:8000/health" && exit 0
-            sleep 10
-          done
-          echo "::error::API not healthy after deploy"; exit 1
+          echo "All gates passed for ${GITHUB_SHA}: release approved."
+          echo "### Release approved :rocket:" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit \`${GITHUB_SHA::7}\` passed unit tests, data validation, the model evaluation gate and the image build." >> "$GITHUB_STEP_SUMMARY"
+          echo "The Azure VM's pull-based deployer will roll it out within ~2 minutes." >> "$GITHUB_STEP_SUMMARY"
