@@ -14,7 +14,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: pip install -r requirements-train.txt pytest
+        run: pip install -r requirements-train.txt -r requirements-serve.txt pytest
       - name: Unit tests (validation, leakage-free splits, determinism)
         run: pytest -q
       - name: End-to-end smoke run on synthetic Sparkov-schema data
