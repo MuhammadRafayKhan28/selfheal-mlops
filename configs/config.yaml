@@ -44,10 +44,7 @@ model:
   n_jobs: 2
   # Deliverable 1 hyper-parameter search (each config is one MLflow run; best val PR-AUC wins)
   search:
-    - {n_estimators: 200, learning_rate: 0.05, num_leaves: 31}
-    - {n_estimators: 400, learning_rate: 0.03, num_leaves: 31}
-    - {n_estimators: 300, learning_rate: 0.05, num_leaves: 63}
-    - {n_estimators: 200, learning_rate: 0.1, num_leaves: 15}
+    - {n_estimators: 5, learning_rate: 0.05, num_leaves: 2}   # deliberately weak model: the eval gate must block it
 
 recovery:
   # Acceptance gate: a candidate is promoted only if its PR-AUC on the latest labelled
