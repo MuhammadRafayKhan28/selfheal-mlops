@@ -29,7 +29,10 @@ services:
       mlflow server --host 0.0.0.0 --port 5000
       --backend-store-uri sqlite:////mlflow/mlflow.db
       --artifacts-destination /mlflow/artifacts --serve-artifacts
-      --allowed-hosts "*"
+      --allowed-hosts "*" --workers 1
+    environment:
+      <<: *env
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"   # no background job runners (saves ~1.7 GB RAM)
     volumes:
       - mlflow:/mlflow
     ports: ["5000:5000"]
@@ -98,6 +101,7 @@ services:
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me}
+      GF_SERVER_ENABLE_GZIP: "true"   # big JS bundles load much faster over slow links
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/selfheal.json
